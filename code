@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="riso">
+  <title>Eleştirel Düşünme Bilgi Oyunu — Final Çalışma Arenası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Riso) */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      /* Ink */
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      /* Rules */
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      /* Accents */
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      /* Semantic */
+      --positive: #0f766e;
+      --on-positive: #ffffff;
+      --positive-bg: #dcfce7;
+      --error-bg: #fee2e2;
+      --warning: #b45309;
+      --focus: #006aa8;
+
+      /* Fonts */
+      --font-headline: 'Archivo', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --ink-hairline: 1px solid var(--outline-variant);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --offset-pressed: 1px 1px 0 var(--primary);
+      --offset-pressed-pink: 1px 1px 0 var(--secondary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      color: var(--on-surface);
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: visible;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-bottom: var(--ink-border);
+      padding-bottom: var(--space-lg);
+    }
+
+    .stamp-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      line-height: 1.2;
+    }
+
+    .stamp-outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+    }
+
+    .stamp-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .stamp-positive {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .stamp-error {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.04;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+    }
+
+    .masthead-sub {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .source-credit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Ink Blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block-blue {
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block-yellow {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block-sm {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-sm);
+      padding: var(--space-md);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      line-height: 1.2;
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .btn-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-yellow:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface);
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .input-control, .select-control {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .input-control:focus, .select-control:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--offset-sm);
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    .inline-row .field-group {
+      flex: 1 1 180px;
+    }
+
+    .inline-message {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--error);
+      margin-top: var(--space-xs);
+      min-height: 1.2em;
+    }
+
+    .inline-message-ok {
+      color: var(--positive);
+    }
+
+    /* Welcome / Onboarding Layout */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .mode-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      text-align: left;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .mode-card:hover {
+      background: var(--surface-container-high);
+    }
+
+    .mode-card.selected {
+      background: var(--primary-container);
+      box-shadow: var(--offset-sm);
+      transform: translate(-1px, -1px);
+    }
+
+    .rules-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--ink-hairline);
+    }
+
+    .rules-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* HUD Strip */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .hud-tile {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-sm-pink);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .hud-tile:nth-child(even) {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-sm);
+    }
+
+    .hud-figure {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .hud-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    .hud-tile:nth-child(even) .hud-note {
+      color: var(--on-surface-variant);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Main Arena Layout */
+    .arena-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--ink-border);
+    }
+
+    .question-stem {
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--on-surface);
+      margin: var(--space-md) 0;
+      max-width: 65ch;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-sm);
+      transform: translate(-1px, -1px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--body-size);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      font-size: var(--body-size);
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+
+    .option-btn.is-eliminated {
+      opacity: 0.35;
+      background: var(--surface-container);
+    }
+
+    .option-btn.is-eliminated .option-text {
+      text-decoration: line-through;
+    }
+
+    .option-btn.is-correct {
+      background: var(--positive-bg);
+      box-shadow: var(--offset-sm);
+    }
+
+    .option-btn.is-correct .option-key {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--error-bg);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .option-btn.is-wrong .option-key {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.65;
+    }
+
+    /* Feedback & Explanation */
+    .feedback-panel {
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      animation: slideUp var(--dur-short) var(--ease-out);
+    }
+
+    .feedback-panel.is-correct {
+      background: var(--positive-bg);
+    }
+
+    .feedback-panel.is-wrong {
+      background: var(--error-bg);
+    }
+
+    .feedback-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .feedback-verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+    }
+
+    .feedback-body {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .highlight-mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      font-weight: 600;
+    }
+
+    .question-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--ink-hairline);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Sidebar Panels */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .map-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .filter-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .question-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+
+    .map-tile {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .map-tile:hover {
+      transform: translate(-1px, -1px);
+      background: var(--surface-container-high);
+    }
+
+    .map-tile.is-correct {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .map-tile.is-wrong {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .map-tile.is-current {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .topic-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .topic-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .topic-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    .topic-name {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .topic-stat {
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topic-track {
+      height: 10px;
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .topic-fill {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .fill-series-1 { background: var(--data-1); }
+    .fill-series-2 { background: var(--data-2); }
+    .fill-series-3 { background: var(--data-3); }
+    .fill-series-4 { background: var(--data-4); }
+    .fill-series-5 { background: var(--primary); }
+
+    /* Summary View */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .action-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Container Queries */
+    .hud-wrapper { container-type: inline-size; }
+    @container (max-width: 500px) {
+      .hud-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .welcome-grid,
+      .arena-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .ink-block {
+        padding: var(--space-md);
+      }
+      .hud-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-sm);
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="stamp-row">
+          <span class="stamp">ELEŞTİREL DÜŞÜNME BECERİLERİ</span>
+          <span class="stamp stamp-yellow">50 SORULUK FİNAL ARENASI</span>
+        </div>
+        <div class="stamp-row" id="header-actions">
+          <button type="button" class="btn btn-secondary" id="sound-toggle-btn" onclick="toggleSound()">
+            <i data-lucide="volume-2" aria-hidden="true"></i>
+            <span id="sound-toggle-label">Ses: Açık</span>
+          </button>
+          <button type="button" class="btn btn-secondary hidden" id="summary-toggle-btn" onclick="toggleSummaryView()">
+            <i data-lucide="bar-chart-2" aria-hidden="true"></i>
+            <span id="summary-toggle-label">Karnemi Gör</span>
+          </button>
+        </div>
+      </div>
+      <h1 class="misregister">ELEŞTİREL DÜŞÜNME BİLGİ OYUNU</h1>
+      <p class="masthead-sub">Final çalışma sorularını etkileşimli bir meydan okumaya dönüştür: puanları topla, serini büyüt, yanlışlarını nokta atışıyla tekrar et.</p>
+      <p class="source-credit">Kaynak: Lisansüstü Eğitim Enstitüsü Eleştirel Düşünme Becerileri Dersi Final Çalışma Soruları (50 soru ve açıklamalı çözüm anahtarı).</p>
+    </header>
+
+    <!-- WELCOME / USERNAME SCREEN -->
+    <section id="welcome-section" class="welcome-grid" aria-labelledby="welcome-heading">
+      <div class="ink-block">
+        <div class="stamp-row">
+          <span class="stamp">01 / OYUNCU KAYDI</span>
+        </div>
+        <h2 id="welcome-heading" class="panel-title" style="margin-top: var(--space-sm);">Başlamadan önce kullanıcı adını belirle</h2>
+        <p style="max-width: 65ch; color: var(--on-surface-variant);">
+          Kullanıcı adın, topladığın puanlar, aktif serin ve çözdüğün tüm sorular tarayıcında güvenle saklanır. Sayfayı yenilesen de kaldığın yerden devam edebilirsin.
+        </p>
+
+        <form id="welcome-form" onsubmit="handleWelcomeSubmit(event)">
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label for="username-input" class="field-label">Oyuncu Adı veya Takma Ad</label>
+            <input
+              type="text"
+              id="username-input"
+              class="input-control"
+              maxlength="32"
+              autocomplete="nickname"
+              aria-describedby="username-error"
+            >
+            <div id="username-error" class="inline-message" role="alert"></div>
+          </div>
+
+          <div class="field-group" style="margin-bottom: var(--space-lg);">
+            <span class="field-label">Oyun Modunu Seç</span>
+            <div class="mode-grid" role="radiogroup" aria-label="Oyun Modu">
+              <button type="button" class="mode-card selected" id="welcome-mode-seq" onclick="selectWelcomeMode('sequential')">
+                <span class="stamp" style="width: fit-content;">SIRALI MARATON</span>
+                <strong>1'den 50'ye Klasik Akış</strong>
+                <span style="font-size: var(--label-size); color: var(--on-surface-variant);">Soruları ders sırasıyla çöz, konular arasında adım adım ilerle.</span>
+              </button>
+              <button type="button" class="mode-card" id="welcome-mode-shuf" onclick="selectWelcomeMode('shuffled')">
+                <span class="stamp stamp-outline" style="width: fit-content;">KARIŞIK DÜELLO</span>
+                <strong>Rastgele Sıralı 50 Soru</strong>
+                <span style="font-size: var(--label-size); color: var(--on-surface-variant);">Konular karışık gelir; gerçek sınav refleksini ölç.</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="start-game-btn">
+            <i data-lucide="play" aria-hidden="true"></i>
+            <span>Oyuna Başla</span>
+          </button>
+        </form>
+      </div>
+
+      <aside class="ink-block ink-block-yellow" aria-labelledby="rules-heading">
+        <div class="stamp-row">
+          <span class="stamp stamp-outline">PUANLAMA &amp; KURALLAR</span>
+        </div>
+        <h2 id="rules-heading" class="sub-heading" style="margin: var(--space-sm) 0 var(--space-md);">Nasıl Puan Kazanılır?</h2>
+        <ul class="rules-list">
+          <li>
+            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+            <div><strong>Doğru Cevap (+100 Puan):</strong> Her doğru çözüm temel 100 puan kazandırır ve serini büyütür.</div>
+          </li>
+          <li>
+            <i data-lucide="flame" aria-hidden="true"></i>
+            <div><strong>Seri Bonusu (+20 × Seri):</strong> Üst üste doğru cevaplarda soru başı en fazla +100 ek bonus gelir.</div>
+          </li>
+          <li>
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+            <div><strong>50/50 İpucu (+60 Puan):</strong> İki yanlış şıkkı eleyebilirsin; ancak o soruda seri bonusu durur ve 60 puan alırsın.</div>
+          </li>
+          <li>
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <div><strong>Yanlışları Telafi Et (+50 Puan):</strong> Yanlış yaptığın soruları telafi modunda doğru çözerek ekstra puan kazanabilirsin.</div>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- HUD STRIP -->
+    <section id="hud-section" class="hud-wrapper hidden" aria-label="Oyuncu Durumu">
+      <div class="hud-grid">
+        <div class="hud-tile">
+          <span class="mono-label">Oyuncu &amp; Unvan</span>
+          <div class="hud-figure" id="hud-username">—</div>
+          <div class="hud-note" id="hud-rank">Meraklı Okur</div>
+        </div>
+        <div class="hud-tile">
+          <span class="mono-label">Toplam Puan</span>
+          <div class="hud-figure" id="hud-score">0</div>
+          <div class="hud-note" id="hud-accuracy">Başarı: %0</div>
+        </div>
+        <div class="hud-tile">
+          <span class="mono-label">Aktif Seri (Combo)</span>
+          <div class="hud-figure" id="hud-streak">0</div>
+          <div class="hud-note" id="hud-best-streak">En İyi Seri: 0</div>
+        </div>
+        <div class="hud-tile">
+          <span class="mono-label">İlerleme</span>
+          <div class="hud-figure" id="hud-progress-text">0 / 50</div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="hud-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="hud-note" id="hud-counts">0 Doğru · 0 Yanlış</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN GAMEPLAY ARENA -->
+    <main id="game-section" class="arena-layout hidden">
+      <!-- Question Card -->
+      <section class="ink-block" aria-labelledby="question-topic-label">
+        <div class="question-header">
+          <div class="stamp-row">
+            <span class="stamp" id="question-counter-badge">SORU 1 / 50</span>
+            <span class="stamp stamp-yellow" id="question-topic-label">Kuram &amp; Öğeler</span>
+            <span class="stamp stamp-outline hidden" id="review-mode-badge">TELAFİ MODU</span>
+          </div>
+          <button type="button" class="btn btn-yellow" id="hint-btn" onclick="useHint()">
+            <i data-lucide="wand-2" aria-hidden="true"></i>
+            <span>50/50 İpucu</span>
+          </button>
+        </div>
+
+        <p class="question-stem" id="question-stem"></p>
+
+        <div class="options-list" id="options-list" role="group" aria-label="Cevap Seçenekleri"></div>
+
+        <div id="feedback-panel" class="feedback-panel hidden" aria-live="polite">
+          <div class="feedback-head">
+            <span class="feedback-verdict" id="feedback-verdict"></span>
+            <span class="stamp" id="feedback-points-badge"></span>
+          </div>
+          <p class="feedback-body" id="feedback-explanation"></p>
+        </div>
+
+        <div class="question-footer">
+          <div class="nav-group">
+            <button type="button" class="btn btn-secondary" id="prev-btn" onclick="navigateQuestion(-1)">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Önceki</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="next-btn" onclick="navigateQuestion(1)">
+              <span id="next-btn-label">Sonraki Soru</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="kbd-hint">Kısayol: A–E ile seç · Enter ile ilerle</span>
+        </div>
+      </section>
+
+      <!-- Sidebar: Map, Mastery & Controls -->
+      <aside class="sidebar-stack" aria-label="Oyun Haritası ve Kontroller">
+        <!-- Question Map -->
+        <section class="ink-block ink-block-blue" aria-labelledby="map-heading">
+          <div class="stamp-row" style="justify-content: space-between;">
+            <span class="stamp">SORU HARİTASI</span>
+            <span class="mono-label" id="map-visible-count">50 Soru</span>
+          </div>
+          <h2 id="map-heading" class="sub-heading" style="margin-top: var(--space-sm);">İlerlemeni Keşfet</h2>
+
+          <div class="field-group" style="margin-top: var(--space-sm);">
+            <label for="topic-filter-select" class="field-label">Konuya Göre Filtrele</label>
+            <select id="topic-filter-select" class="select-control" onchange="handleTopicFilterChange(this.value)">
+              <option value="all">Tüm Konular (50 Soru)</option>
+              <option value="Kuram & Öğeler">Kuram &amp; Düşünme Öğeleri (1–13)</option>
+              <option value="Sokratik & Erdemler">Sokratik Sorgulama &amp; Erdemler (14–25)</option>
+              <option value="Argüman & Safsata">Argüman Analizi &amp; Safsatalar (26–33)</option>
+              <option value="Etmen & Araştırma">Etmenler &amp; Bilimsel Araştırma (34–41)</option>
+              <option value="Okuma, Yazma & Ölçme">Dinleme, Okuma, Yazma &amp; Ölçme (42–50)</option>
+            </select>
+          </div>
+
+          <div class="map-filters" role="group" aria-label="Durum Filtresi">
+            <button type="button" class="filter-pill active" id="filter-all" onclick="setStatusFilter('all')">Tümü</button>
+            <button type="button" class="filter-pill" id="filter-unanswered" onclick="setStatusFilter('unanswered')">Çözülmemiş</button>
+            <button type="button" class="filter-pill" id="filter-wrong" onclick="setStatusFilter('wrong')">Yanlışlar</button>
+          </div>
+
+          <div class="question-map" id="question-map"></div>
+        </section>
+
+        <!-- Topic Mastery -->
+        <section class="ink-block" aria-labelledby="mastery-heading">
+          <span class="stamp stamp-outline">KONU HAKİMİYETİ</span>
+          <h2 id="mastery-heading" class="sub-heading" style="margin-top: var(--space-sm);">Tematik Başarı Dağılımı</h2>
+          <div class="topic-bars" id="topic-bars"></div>
+        </section>
+
+        <!-- Settings & Reset -->
+        <section class="ink-block ink-block-yellow" aria-labelledby="controls-heading">
+          <span class="stamp">OYUN YÖNETİMİ</span>
+          <h2 id="controls-heading" class="sub-heading" style="margin-top: var(--space-sm);">Mod, Profil ve Sıfırlama</h2>
+
+          <div class="action-cluster">
+            <button type="button" class="btn btn-secondary" id="mode-seq-btn" onclick="switchMode('sequential')">
+              <i data-lucide="list-ordered" aria-hidden="true"></i>
+              <span>Sıralı (1–50)</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="mode-shuf-btn" onclick="switchMode('shuffled')">
+              <i data-lucide="shuffle" aria-hidden="true"></i>
+              <span>Karışık</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="mode-review-btn" onclick="startWrongReview()">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              <span id="review-btn-label">Yanlışları Tekrarla (0)</span>
+            </button>
+          </div>
+
+          <form class="inline-row" style="margin-top: var(--space-md);" onsubmit="handleRenameSubmit(event)">
+            <div class="field-group">
+              <label for="rename-input" class="field-label">Kullanıcı Adını Güncelle</label>
+              <input type="text" id="rename-input" class="input-control" maxlength="32">
+            </div>
+            <button type="submit" class="btn btn-secondary">Kaydet</button>
+          </form>
+          <div id="rename-feedback" class="inline-message" aria-live="polite"></div>
+
+          <div class="action-cluster" style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--ink-hairline);">
+            <button type="button" class="btn btn-danger" id="reset-btn" onclick="handleResetClick(this)">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              <span id="reset-btn-label">Oyunu Sıfırla</span>
+            </button>
+            <button type="button" class="btn btn-ghost hidden" id="reset-cancel-btn" onclick="disarmReset()">Vazgeç</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- SUMMARY / REPORT CARD VIEW -->
+    <section id="summary-section" class="hidden" aria-labelledby="summary-heading">
+      <div class="ink-block">
+        <div class="stamp-row">
+          <span class="stamp stamp-yellow">SONUÇ KARNESİ</span>
+          <span class="stamp" id="summary-rank-badge">MERAKLI OKUR</span>
+        </div>
+        <h2 id="summary-heading" class="panel-title" style="margin-top: var(--space-sm);">Performans Özeti</h2>
+        <p id="summary-lead" style="max-width: 65ch; color: var(--on-surface-variant); margin-top: var(--space-xs);"></p>
+
+        <div class="summary-grid" style="margin-top: var(--space-lg);">
+          <div class="ink-block-sm">
+            <span class="mono-label">Genel Puan &amp; Başarı</span>
+            <div class="hud-figure" id="summary-score-val" style="margin-top: var(--space-xs);">0 Puan</div>
+            <p id="summary-stats-line" style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant);"></p>
+          </div>
+          <div class="ink-block-sm">
+            <span class="mono-label">Konu Bazlı Sonuçlar</span>
+            <div class="topic-bars" id="summary-topic-bars" style="margin-top: var(--space-sm);"></div>
+          </div>
+        </div>
+
+        <div class="action-cluster" style="margin-top: var(--space-lg);">
+          <button type="button" class="btn btn-secondary" onclick="toggleSummaryView()">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Sorulara Geri Dön</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="summary-review-btn" onclick="startWrongReviewFromSummary()">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            <span id="summary-review-label">Yanlışları Tekrar Çöz</span>
+          </button>
+          <button type="button" class="btn btn-danger" id="summary-reset-btn" onclick="handleResetClick(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Yeni Oyun Başlat</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const STORAGE_KEY = `elestirel_dusunme_final_oyun_v1`;
+    const OPTION_LETTERS = [`A`, `B`, `C`, `D`, `E`];
+
+    const TOPICS = [
+      { id: `Kuram & Öğeler`, label: `Kuram & Düşünme Öğeleri`, colorClass: `fill-series-1` },
+      { id: `Sokratik & Erdemler`, label: `Sokratik Sorgulama & Erdemler`, colorClass: `fill-series-2` },
+      { id: `Argüman & Safsata`, label: `Argüman Analizi & Safsatalar`, colorClass: `fill-series-3` },
+      { id: `Etmen & Araştırma`, label: `Etmenler & Bilimsel Araştırma`, colorClass: `fill-series-4` },
+      { id: `Okuma, Yazma & Ölçme`, label: `Dinleme, Okuma, Yazma & Ölçme`, colorClass: `fill-series-5` }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        topic: `Kuram & Öğeler`,
+        stem: `Aşağıdakilerden hangisi Ennis'in sınıflamasında bir eğilim örneğidir?`,
+        options: [
+          `Bir argümanı öncül ve sonuçlarına ayırmak`,
+          `Bir tanımın uygun olup olmadığını değerlendirmek`,
+          `Bir gözlem raporunun güvenilirliğini değerlendirmek`,
+          `Tümdengelimsel çıkarım yapmak`,
+          `Karar vermeden önce yeterli bilgi ve kanıt aramaya istekli olmak`
+        ],
+        correct: 4,
+        explanation: `Eğilimler düşünmeye ilişkin istek ve tutumlardır (bilgi aramak, açık fikirli olmak). Diğer seçenekler Ennis'in yetenekler listesindeki becerilerdir.`
+      },
+      {
+        id: 2,
+        topic: `Kuram & Öğeler`,
+        stem: `Aşağıdakilerden hangisi Facione'nin Delphi raporunda yer alan altı temel eleştirel düşünme becerisinden biri değildir?`,
+        options: [
+          `Ezberleme`,
+          `Yorumlama`,
+          `Analiz`,
+          `Çıkarım`,
+          `Öz düzenleme`
+        ],
+        correct: 0,
+        explanation: `Altı beceri: yorumlama, analiz, değerlendirme, çıkarım, açıklama ve öz düzenleme.`
+      },
+      {
+        id: 3,
+        topic: `Kuram & Öğeler`,
+        stem: `“Herhangi bir inancı ya da bilgi biçimini, onu destekleyen gerekçeler ve vardığı sonuçlar ışığında etkin, sürekli ve dikkatli biçimde ele almak.” Bu tanım hangi düşünür ve kavramla eşleşir?`,
+        options: [
+          `Ennis – eleştirel düşünme eğilimi`,
+          `Facione – öz düzenleme`,
+          `Lipman – ölçütlü yargı`,
+          `McPeck – alana özgü düşünme`,
+          `Dewey – yansıtıcı düşünme`
+        ],
+        correct: 4,
+        explanation: `Dewey yansıtıcı düşünmeyi, bir inancı gerekçeleri ve sonuçları ışığında dikkatle ele almak olarak tanımlar.`
+      },
+      {
+        id: 4,
+        topic: `Kuram & Öğeler`,
+        stem: `Öğretmen: “Ayşe bu sabah kahvaltı yapmadan gelmiş; o yüzden derste uyuyor.” Bu ifadedeki çıkarım hangisidir?`,
+        options: [
+          `Ayşe bu sabah kahvaltı yapmadan gelmiştir.`,
+          `Ayşe'nin derste uyumasının nedeni kahvaltı yapmamasıdır.`,
+          `Kahvaltı yapmayan çocuklar derste uyur.`,
+          `Ayşe'nin ailesi çocuğuyla ilgilenmiyor.`,
+          `Ayşe'ye okulda kahvaltı verilmelidir.`
+        ],
+        correct: 1,
+        explanation: `Kahvaltı yapmadan gelmesi bilgi, kahvaltı yapmayanların uyuduğu varsayım, uyumanın nedeninin kahvaltı olduğu ise çıkarımdır.`
+      },
+      {
+        id: 5,
+        topic: `Kuram & Öğeler`,
+        stem: `BEP toplantısında bir öğretmen “Bu dönem Ali ile tam olarak neyi başarmak istiyoruz?” diye soruyor. Bu soru Paul ve Elder'in düşünme öğelerinden hangisine odaklanır?`,
+        options: [
+          `Amaç`,
+          `Varsayımlar`,
+          `Kavramlar`,
+          `Bakış açısı`,
+          `Sonuçlar`
+        ],
+        correct: 0,
+        explanation: `Neyi başarmak istediğimizi sormak, düşünmenin amacını netleştirir.`
+      },
+      {
+        id: 6,
+        topic: `Kuram & Öğeler`,
+        stem: `Bir toplantıda “Bu kararı uygularsak Ali'nin sınıf arkadaşlarıyla ilişkisi nasıl etkilenir?” sorusu soruluyor. Bu soru Paul ve Elder'in düşünme öğelerinden hangisini işletir?`,
+        options: [
+          `Amaç`,
+          `Bilgi`,
+          `Kavramlar`,
+          `Sonuçlar (doğurgular)`,
+          `Varsayımlar`
+        ],
+        correct: 3,
+        explanation: `Bir kararın ya da düşüncenin yol açabileceği etkileri sormak, sonuçlar öğesini işletir.`
+      },
+      {
+        id: 7,
+        topic: `Kuram & Öğeler`,
+        stem: `“Bu çocuğun okuma güçlüğü var deniyor; bu bilgi gerçekten doğru mu, nasıl doğrulayabiliriz?” sorusu hangi entelektüel standarda dayanır?`,
+        options: [
+          `Genişlik`,
+          `Doğruluk`,
+          `Derinlik`,
+          `Önem`,
+          `Kesinlik`
+        ],
+        correct: 1,
+        explanation: `Bir bilginin gerçekten doğru olup olmadığını ve nasıl doğrulanacağını sormak doğruluk standardıdır.`
+      },
+      {
+        id: 8,
+        topic: `Kuram & Öğeler`,
+        stem: `Bir öğretmen, okuma güçlüğü çeken öğrencisi için yalnızca “Daha çok kitap okusun” öneriyor; sorunun kod çözme, dikkat ve motivasyon gibi boyutlarını hiç ele almıyor. Bu önerinin en çok eksik kaldığı entelektüel standart hangisidir?`,
+        options: [
+          `Açıklık`,
+          `Derinlik`,
+          `Doğruluk`,
+          `İlgililik`,
+          `Adalet`
+        ],
+        correct: 1,
+        explanation: `Derinlik, sorunun karmaşıklığını ve onu zorlaştıran etkenleri ele almayı ister. Öneri ilgili olsa da yüzeyde kalmıştır.`
+      },
+      {
+        id: 9,
+        topic: `Kuram & Öğeler`,
+        stem: `Öğretmen: “Kerem bu hafta üç kez ödevini getirmedi; demek ki ödeve önem vermiyor.” Bu çıkarımın dayandığı varsayım hangisidir?`,
+        options: [
+          `Kerem bu hafta üç kez ödevini getirmedi.`,
+          `Kerem'in ödevleri çok uzundur.`,
+          `Kerem'in evde çalışma ortamı yoktur.`,
+          `Ödevini getirmeyen bir öğrenci ödeve önem vermiyordur.`,
+          `Kerem'e daha kısa ödev verilmelidir.`
+        ],
+        correct: 3,
+        explanation: `Üç kez ödev getirmemesi bir bilgi, ödeve önem vermediği bir çıkarımdır. Bu çıkarımı mümkün kılan, söylenmeyen genel kabul varsayımdır.`
+      },
+      {
+        id: 10,
+        topic: `Kuram & Öğeler`,
+        stem: `“Tüm kaynaştırma öğrencilerinin BEP'i vardır. Mert'in BEP'i vardır. O hâlde Mert bir kaynaştırma öğrencisidir.” Bu akıl yürütme için hangisi doğrudur?`,
+        options: [
+          `Tümdengelimsel olduğu için sonuç zorunlu olarak doğrudur.`,
+          `Tümevarımsal bir genellemedir.`,
+          `Çelişmezlik ilkesine aykırı olduğu için geçersizdir.`,
+          `Öncüllerden biri bir değer yargısıdır.`,
+          `Öncüller doğru olsa bile sonuç zorunlu olarak çıkmaz; akıl yürütme geçersizdir.`
+        ],
+        correct: 4,
+        explanation: `Kaynaştırma öğrencilerinin hepsinin BEP'i olması, BEP'i olan herkesin kaynaştırma öğrencisi olduğunu göstermez. Mert özel eğitim sınıfında da olabilir.`
+      },
+      {
+        id: 11,
+        topic: `Kuram & Öğeler`,
+        stem: `Öğretmenler odasında herkes yeni bir okuma yöntemini kötülüyor. Yeni gelen öğretmen yöntemi hiç incelemeden aynı görüşü benimsiyor ve “Burada herkes böyle düşünüyor” diyor. Bu durum hangisine örnektir?`,
+        options: [
+          `Benmerkezci bellek`,
+          `Entelektüel empati`,
+          `Toplummerkezci düşünme`,
+          `Entelektüel bağımsızlık`,
+          `Ölçütlü yargılama`
+        ],
+        correct: 2,
+        explanation: `Grubun görüşünü sorgulamadan doğru kabul etmek toplummerkezci düşünmedir. Entelektüel bağımsızlık bunun tam tersidir.`
+      },
+      {
+        id: 12,
+        topic: `Kuram & Öğeler`,
+        stem: `Bir öğrenci ödeve başlamadan önce kendine bir hedef koyuyor, ne kadar süre çalışacağını planlıyor ve hangi stratejiyi kullanacağını seçiyor. Zimmerman'ın öz düzenleme modeline göre öğrenci hangi evrededir?`,
+        options: [
+          `Performans evresi`,
+          `Öz yansıtma evresi`,
+          `Değerlendirme evresi`,
+          `Ön düşünme (planlama) evresi`,
+          `Sınama evresi`
+        ],
+        correct: 3,
+        explanation: `Zimmerman'ın üç evresi: ön düşünme, performans ve öz yansıtma. Hedef koyma ve planlama göreve başlamadan önce yapılır.`
+      },
+      {
+        id: 13,
+        topic: `Kuram & Öğeler`,
+        stem: `Bir öğretmen, sınıf kuralını tüm öğrencilere aynı biçimde uygulamak yerine, kriz yaşayan otizmli öğrencinin o anki durumunu dikkate alarak kararını uyarlıyor. Bu tutum Lipman'ın eleştirel düşünme özelliklerinden hangisini yansıtır?`,
+        options: [
+          `Bağlama duyarlılık`,
+          `Ölçütlere dayanma`,
+          `Kendini düzeltme`,
+          `Tahmin etme`,
+          `Gruplama`
+        ],
+        correct: 0,
+        explanation: `Lipman'a göre eleştirel düşünme yargıyı kolaylaştırır, ölçütlere dayanır, kendini düzeltir ve bağlama duyarlıdır.`
+      },
+      {
+        id: 14,
+        topic: `Sokratik & Erdemler`,
+        stem: `Sokratik sorgulamada öğretmenin temel rolü aşağıdakilerden hangisidir?`,
+        options: [
+          `Öğrencinin hatalarını hızla düzeltip doğru bilgiyi aktarmak`,
+          `Öğrenciyi önceden belirlenmiş cevaba yönlendirmek`,
+          `Tartışmayı kazanmak için karşı görüşü çürütmek`,
+          `Doğru cevabı vermek yerine sorularla öğrencinin kendi düşüncesini incelemesine yardım etmek`,
+          `Yalnızca bilgi düzeyindeki soruları sormak`
+        ],
+        correct: 3,
+        explanation: `Sokrates bilgiyi aktarmak yerine karşısındakinin kendi düşüncesini doğurmasına yardım eder (maieutik).`
+      },
+      {
+        id: 15,
+        topic: `Sokratik & Erdemler`,
+        stem: `Öğrencilerinden derse zamanında gelmelerini kesinlikle isteyen öğretmen, kendisi sık sık derse geç kalıyor ve bunu fark etmiyor. Bu durum Paul ve Elder'in benmerkezci düşünme biçimlerinden hangisine örnektir?`,
+        options: [
+          `Benmerkezci ikiyüzlülük`,
+          `Benmerkezci bellek`,
+          `Benmerkezci yüzeysellik`,
+          `Benmerkezci saçmalık`,
+          `Toplummerkezci düşünme`
+        ],
+        correct: 0,
+        explanation: `Söylediğimiz ile yaptığımız arasındaki açık tutarsızlığı görmemek benmerkezci ikiyüzlülüktür.`
+      },
+      {
+        id: 16,
+        topic: `Sokratik & Erdemler`,
+        stem: `“Bu kararı velinin gözünden bakarak değerlendirsek ne görürüz?” sorusu Sokratik soru türlerinden hangisidir?`,
+        options: [
+          `Netleştirme sorusu`,
+          `Bakış açısını sorgulayan soru`,
+          `Varsayımı sorgulayan soru`,
+          `Kanıt isteyen soru`,
+          `Soruyu sorgulayan soru`
+        ],
+        correct: 1,
+        explanation: `Başka birinin durumu nasıl gördüğünü sormak, bakış açısını sorgulayan sorudur.`
+      },
+      {
+        id: 17,
+        topic: `Sokratik & Erdemler`,
+        stem: `Teneffüste ağlayarak gelen bir öğrenciye sorulan sorulardan hangisi yönlendirmeyen bir sorudur?`,
+        options: [
+          `“Ali sana vurdu, değil mi?”`,
+          `“Ali mi vurdu, Mehmet mi?”`,
+          `“Kavgayı sen başlatmadın, değil mi?”`,
+          `“Ali'ye kızdığın için mi ağlıyorsun?”`,
+          `“Teneffüste neler oldu, anlatır mısın?”`
+        ],
+        correct: 4,
+        explanation: `Açık davet çocuğa bir isim, bir olay ya da bir cevap dikte etmez. Diğerleri cevabı içinde taşır ya da seçenekleri sınırlar.`
+      },
+      {
+        id: 18,
+        topic: `Sokratik & Erdemler`,
+        stem: `Bir öğrenci “Matematik çok zor” diyor. Aşağıdakilerden hangisi öğrencinin cevabını derinleştiren bir takip sorusudur?`,
+        options: [
+          `“Matematik aslında zor değil ki.”`,
+          `“Çalışırsan kolaylaşır, değil mi?”`,
+          `“Matematikte seni en çok zorlayan şey ne?”`,
+          `“Herkes matematiğe zor der.”`,
+          `“Türkçe daha mı kolay geliyor?”`
+        ],
+        correct: 2,
+        explanation: `Takip sorusu öğrencinin kendi ifadesini açmasını ister. Diğerleri yargı bildirir, yönlendirir ya da konuyu değiştirir.`
+      },
+      {
+        id: 19,
+        topic: `Sokratik & Erdemler`,
+        stem: `Bir öğretmen ödevlerini getirmeyen öğrencisini yargılamadan önce, onun evdeki koşullarını öğrencinin kendi gözünden anlamaya çalışıyor. Bu tutum hangi entelektüel erdemi yansıtır?`,
+        options: [
+          `Entelektüel cesaret`,
+          `Entelektüel empati`,
+          `Entelektüel alçakgönüllülük`,
+          `Entelektüel azim`,
+          `Entelektüel bağımsızlık`
+        ],
+        correct: 1,
+        explanation: `Başkasının bakış açısını onun yerine kendini koyarak anlamaya çalışmak entelektüel empatidir.`
+      },
+      {
+        id: 20,
+        topic: `Sokratik & Erdemler`,
+        stem: `Bir öğretmen, beğenmediği bir velinin önerisini, kendi önerisini değerlendirirken kullandığı ölçütlerin aynısıyla değerlendiriyor. Bu tutum hangi entelektüel erdeme örnektir?`,
+        options: [
+          `Entelektüel empati`,
+          `Entelektüel cesaret`,
+          `Entelektüel azim`,
+          `Entelektüel adillik`,
+          `Entelektüel merak`
+        ],
+        correct: 3,
+        explanation: `Tüm görüşleri, kendi çıkarımızı ya da duygularımızı katmadan aynı ölçütlerle değerlendirmek entelektüel adilliktir.`
+      },
+      {
+        id: 21,
+        topic: `Sokratik & Erdemler`,
+        stem: `Bir BEP hedefinde ilerleme çok yavaş olmasına karşın öğretmen, kolay bir açıklamaya sığınmadan veri toplamayı ve yeni çözümler denemeyi sürdürüyor. Bu tutum en çok hangi entelektüel erdemle ilgilidir?`,
+        options: [
+          `Entelektüel alçakgönüllülük`,
+          `Entelektüel empati`,
+          `Entelektüel azim`,
+          `Entelektüel adillik`,
+          `Entelektüel dürüstlük`
+        ],
+        correct: 2,
+        explanation: `Güçlüklere ve yavaş ilerlemeye karşın akıl yürütmeyi ve araştırmayı sürdürmek entelektüel azimdir.`
+      },
+      {
+        id: 22,
+        topic: `Sokratik & Erdemler`,
+        stem: `Safsataları tanımayı çok iyi bilen bir öğretmen, yorgun olduğu bir BEP toplantısında öne sürülen hiçbir iddiayı sorgulamıyor. Bu durum için en doğru ifade hangisidir?`,
+        options: [
+          `Eleştirel düşünme becerisi hiç yoktur.`,
+          `Eleştirel düşünme eğilimi yüksek, becerisi düşüktür.`,
+          `Eleştirel düşünme becerisine sahiptir; ancak onu kullanma eğilimi zayıftır.`,
+          `Toplantıda entelektüel cesaret göstermiştir.`,
+          `Benmerkezci bellek örneği göstermiştir.`
+        ],
+        correct: 2,
+        explanation: `Beceriye sahip olmak yetmez; onu kullanma eğilimi de gerekir (Ennis'in eğilim-yetenek ayrımı).`
+      },
+      {
+        id: 23,
+        topic: `Sokratik & Erdemler`,
+        stem: `Bir veli “Çocuğum bu okulda geriledi” diyor. Öğretmen “Geriledi derken tam olarak neyi kastediyorsunuz?” diye soruyor. Bu, Sokratik soru türlerinden hangisidir?`,
+        options: [
+          `Varsayımı sorgulayan soru`,
+          `Kanıt isteyen soru`,
+          `Sonuçları inceleyen soru`,
+          `Bakış açısını sorgulayan soru`,
+          `Netleştirme sorusu`
+        ],
+        correct: 4,
+        explanation: `Kullanılan bir sözcüğün anlamını açmayı istemek netleştirme sorusudur. Ardından kanıt sorusuna geçilebilir.`
+      },
+      {
+        id: 24,
+        topic: `Sokratik & Erdemler`,
+        stem: `Bir öğretmen, öğrencisinin otizm tanısını öğrendikten sonra onun her davranışını tanıyla açıklamaya başlıyor: Sessiz kaldığında da, yüksek sesle güldüğünde de “otizmden” diyor. Bu durum aşağıdakilerden hangisine örnektir?`,
+        options: [
+          `Entelektüel empati`,
+          `Sokratik sorgulama`,
+          `Etiketleme`,
+          `Ölçütlü yargılama`,
+          `Yansıtıcı düşünme`
+        ],
+        correct: 2,
+        explanation: `Kişiyi tek bir tanı ya da sözcük üzerinden görmek ve tüm davranışlarını buna göre yorumlamak etiketlemedir.`
+      },
+      {
+        id: 25,
+        topic: `Sokratik & Erdemler`,
+        stem: `Paul'ün ayrımına göre “güçlü anlamda” eleştirel düşünen bir kişi için hangisi doğrudur?`,
+        options: [
+          `Eleştirel düşünme becerilerini yalnızca karşı görüşü çürütmek için kullanır.`,
+          `Kendi görüşünü korumak için en zayıf karşı argümanları seçer.`,
+          `Yalnızca uzmanların görüşlerini dikkate alır.`,
+          `Tartışmayı kazanmayı her şeyden önemli sayar.`,
+          `Karşı görüşleri en güçlü hâliyle ele alır ve kendi düşüncesini de aynı ölçütlerle sorgular.`
+        ],
+        correct: 4,
+        explanation: `Zayıf anlamda eleştirel düşünen kişi becerilerini kendi görüşünü savunmak için kullanır. Güçlü anlamda eleştirel düşünen kişi kendi düşüncesini de sorgular.`
+      },
+      {
+        id: 26,
+        topic: `Argüman & Safsata`,
+        stem: `“Elif'e sınavda ek süre verilmeli. Çünkü okuma hızı sınıf ortalamasının altında. Elif dakikada 45 kelime okuyor; sınıf ortalaması 90.” Bu argümanda “Elif dakikada 45 kelime okuyor; sınıf ortalaması 90” ifadesi hangi öğedir?`,
+        options: [
+          `İddia`,
+          `Gerekçe`,
+          `Varsayım`,
+          `Kanıt`,
+          `Karşı argüman`
+        ],
+        correct: 3,
+        explanation: `İddia ek süre verilmesi, gerekçe okuma hızının düşüklüğüdür. Sayılarla bu gerekçeyi destekleyen veri kanıttır.`
+      },
+      {
+        id: 27,
+        topic: `Argüman & Safsata`,
+        stem: `“Okulumuzda tüm sınıflarda ortak öğretim uygulanmalıdır. Geçen yıl ortak öğretim yapılan iki sınıfımızda ödev tamamlama oranı %62'den %81'e çıktı.” Bu argümandaki gizli varsayım hangisidir?`,
+        options: [
+          `İki sınıfta ödev tamamlama oranı %81'e çıkmıştır.`,
+          `Ortak öğretim tüm sınıflarda uygulanmalıdır.`,
+          `İki öğretmen aynı sınıfta çatışabilir.`,
+          `Ödev tamamlama oranındaki artış ortak öğretimden kaynaklanmıştır.`,
+          `Ortak planlama saati ayrılmalıdır.`
+        ],
+        correct: 3,
+        explanation: `Söylenmeyen kabul, artışın başka bir nedeni olmadığıdır. Sorulacak soru: O sınıflarda başka ne değişti?`
+      },
+      {
+        id: 28,
+        topic: `Argüman & Safsata`,
+        stem: `“Okulda sabah yoga saatleri başladıktan sonra devamsızlık azaldı; demek ki yoga devamsızlığı azalttı.” Bu akıl yürütmedeki safsata hangisidir?`,
+        options: [
+          `Korkuluk`,
+          `Ardışıklığı nedensellik sanma`,
+          `Yanlış ikilem`,
+          `Kişiye saldırı`,
+          `Kaygan zemin`
+        ],
+        correct: 1,
+        explanation: `Bir olayın ötekinden sonra gelmesi ona yol açtığını göstermez. Aynı dönemde başka etkenler de değişmiş olabilir.`
+      },
+      {
+        id: 29,
+        topic: `Argüman & Safsata`,
+        stem: `Bir veli yalnızca sınavların kısaltılmasını istedi. Öğretmen toplantıda “Yani çocuğunuz hiç sınava girmesin diyorsunuz” dedi. Öğretmenin cevabındaki safsata hangisidir?`,
+        options: [
+          `Korkuluk`,
+          `Yetkesiz otoriteye başvurma`,
+          `Çoğunluğa başvurma`,
+          `Ardışıklığı nedensellik sanma`,
+          `Kişisel tanıklık`
+        ],
+        correct: 0,
+        explanation: `Karşı görüşü çarpıtıp çarpıtılmış hâlini çürütmek korkuluk safsatasıdır.`
+      },
+      {
+        id: 30,
+        topic: `Argüman & Safsata`,
+        stem: `“Bu öğrenciye ödevlerini sesli kaydederek teslim etme izni verirsek yazı yazmayı hiç öğrenmez, ileride iş bile bulamaz.” Bu ifadedeki safsata hangisidir?`,
+        options: [
+          `Yanlış ikilem`,
+          `Kişiye saldırı`,
+          `Kaygan zemin`,
+          `Çoğunluğa başvurma`,
+          `Ardışıklığı nedensellik sanma`
+        ],
+        correct: 2,
+        explanation: `Küçük bir adımın kanıt olmadan zincirleme bir felakete götüreceği öne sürülmüştür.`
+      },
+      {
+        id: 31,
+        topic: `Argüman & Safsata`,
+        stem: `“Bu programı okulumuzdaki öğretmenlerin çoğu kullanıyor, sosyal medyada da milyonlarca kişi izlemiş; demek ki etkili.” Bu akıl yürütmedeki temel sorun nedir?`,
+        options: [
+          `Konuşan kişi alanın uzmanı değildir (kişiye saldırı).`,
+          `Bir şeyin yaygın olması, doğru ya da etkili olduğunu göstermez (çoğunluğa başvurma).`,
+          `Yalnızca iki seçenek sunulmuştur (yanlış ikilem).`,
+          `Karşı görüş çarpıtılmıştır (korkuluk).`,
+          `Bir olay ötekinden sonra geldiği için neden sayılmıştır.`
+        ],
+        correct: 1,
+        explanation: `Popülerlik ve izlenme sayısı kanıt değildir; etkiyi gösteren araştırmaya bakmak gerekir.`
+      },
+      {
+        id: 32,
+        topic: `Argüman & Safsata`,
+        stem: `Bir argümanda safsata bulunması hangi sonuca varmamızı sağlar?`,
+        options: [
+          `Bu gerekçenin iddiayı desteklemediğine; ama iddianın kendisinin yanlış olduğuna değil.`,
+          `İddianın kesinlikle yanlış olduğuna`,
+          `Konuşan kişinin dürüst olmadığına`,
+          `Argümanın tümüyle reddedilmesi gerektiğine`,
+          `Karşı görüşün kesinlikle doğru olduğuna`
+        ],
+        correct: 0,
+        explanation: `Safsata iddiayı çürütmez; yalnızca o gerekçenin iddiayı desteklemediğini gösterir. İddia başka kanıtlarla doğru çıkabilir.`
+      },
+      {
+        id: 33,
+        topic: `Argüman & Safsata`,
+        stem: `Bir veli, bir firmanın satışını yaptığı “beyin egzersizi” programını öğretmene öneriyor ve firmanın kendi sitesindeki “araştırma sonuçlarını” gösteriyor. Kaynak değerlendirirken burada öncelikle sorulması gereken soru hangisidir?`,
+        options: [
+          `Sitenin tasarımı profesyonel mi?`,
+          `Sitede kaç fotoğraf var?`,
+          `Programın adı akılda kalıcı mı?`,
+          `Site hangi renkleri kullanıyor?`,
+          `Bu kaynak bir şey satıyor mu; bilgiyi verenin çıkar ilişkisi var mı?`
+        ],
+        correct: 4,
+        explanation: `Kaynak değerlendirmenin “Neden?” sorusu çıkar ilişkisini sorgular. Kanıt yükü, yöntemi satan tarafa aittir.`
+      },
+      {
+        id: 34,
+        topic: `Etmen & Araştırma`,
+        stem: `Kazancı'nın (1989) sınıflamasında aşağıdakilerden hangisi eleştirel düşünmeyi etkileyen “öğrenme sonucu oluşan çevresel etmenler” arasında yer alır?`,
+        options: [
+          `Zekâ`,
+          `Aile ve çocuk yetiştirme biçimi`,
+          `Duygusal zekâ`,
+          `Cinsiyet`,
+          `Doğuştan gelen zihinsel kapasite`
+        ],
+        correct: 1,
+        explanation: `Kültür, inanç algısı, aile, sosyo-ekonomik düzey ve okul çevresel etmenlerdir. Bunların hepsi öğretmenin etki alanındadır.`
+      },
+      {
+        id: 35,
+        topic: `Etmen & Araştırma`,
+        stem: `Hafif düzeyde zihin yetersizliği olan Zeynep için bir meslektaş şöyle diyor: “Bu çocuktan eleştirel düşünme beklenmez; zaten zekâsı yetmez.” Bu cümlenin dayandığı varsayım hangisidir?`,
+        options: [
+          `Zeynep derste hiç soru sormamaktadır.`,
+          `Zeynep'in ailesi kararları onun yerine vermektedir.`,
+          `Eleştirel düşünme belirli bir zekâ düzeyinin ayrıcalığıdır.`,
+          `Zeynep'e uyarlanmış sorular sorulmalıdır.`,
+          `Zeynep sınıfta gülünmekten korkmaktadır.`
+        ],
+        correct: 2,
+        explanation: `Düşük zekâ düzeyindeki kişilerin eleştirel düşünemeyeceği iddiası doğru kabul edilemez (Özdemir, 2005). Zeynep'in sessizliği öğrenilmiş bir korunma olabilir.`
+      },
+      {
+        id: 36,
+        topic: `Etmen & Araştırma`,
+        stem: `“Durun dedi öğretmen” öyküsünde, kendi çiçeğini çizmek yerine öğretmenin çiçeğini kopyalamaya alışan çocuk, yeni okulunda “Ne istersen çiz” denince “Ama nasıl? Hangi renk?” diye soruyor. Öykünün eleştirel düşünme açısından mesajı nedir?`,
+        options: [
+          `Tek doğru yolu dayatan bir öğretim, çocuğun kendi seçimini yapma ve özgün düşünme isteğini söndürebilir.`,
+          `Çocuklara her zaman hazır bir model sunulmalıdır.`,
+          `Resim dersi eleştirel düşünmeyle ilgili değildir.`,
+          `Çocuğun soru sorması düşünmediğini gösterir.`,
+          `Yeni öğretmen çocuğa yeterli yönerge vermemiştir.`
+        ],
+        correct: 0,
+        explanation: `Çocuk beklemeyi, izlemeyi ve öğretmen gibi yapmayı okulda öğrenmiştir. Seçim sunmak ve hatayı güvenli kılmak bu etkiyi azaltır.`
+      },
+      {
+        id: 37,
+        topic: `Etmen & Araştırma`,
+        stem: `Sosyo-ekonomik düzeyin eleştirel düşünmeye etkisiyle ilgili derste vurgulanan görüş hangisidir?`,
+        options: [
+          `Düşük gelirli ailelerin çocukları eleştirel düşünemez.`,
+          `Sosyo-ekonomik düzeyin eleştirel düşünmeyle hiçbir ilişkisi yoktur.`,
+          `Sosyo-ekonomik düzey bir kader değil, bir fırsat eşitsizliğidir; okulun telafi edici bir gücü vardır.`,
+          `Bu etken okulun ve öğretmenin etki alanının dışındadır.`,
+          `“Bu mahallenin çocuğu” demek gerçekçi bir değerlendirmedir.`
+        ],
+        correct: 2,
+        explanation: `Düşük gelir, düşük düşünme demek değildir. “Bu mahallenin çocuğu” demek etiketlemedir.`
+      },
+      {
+        id: 38,
+        topic: `Etmen & Araştırma`,
+        stem: `Aşağıdakilerden hangisi bilimsel bilgiyi diğer bilgi türlerinden ayıran özelliklerden biri değildir?`,
+        options: [
+          `Sınanabilir olması`,
+          `Yönteminin açık olması`,
+          `Tekrarlanabilir olması`,
+          `Kesin ve değişmez olması`,
+          `Yeni kanıtla düzeltilebilir olması`
+        ],
+        correct: 3,
+        explanation: `Bilimsel bilgi kesin değil, eldeki en iyi açıklamadır ve yeni kanıtla değişebilir.`
+      },
+      {
+        id: 39,
+        topic: `Etmen & Araştırma`,
+        stem: `Bir haberde “Ekran süresi fazla olan çocukların dikkat testi puanları daha düşük bulundu; ekran dikkat sorununa yol açıyor” deniyor. Bu yorumdaki temel hata nedir?`,
+        options: [
+          `Dikkat testleri hiçbir şey ölçmez.`,
+          `Ekran süresi ölçülemez.`,
+          `İki değişken arasındaki ilişki, birinin ötekine neden olduğunu göstermez.`,
+          `Araştırmada çocuklar kullanılmamalıdır.`,
+          `Puan farkı varsa neden mutlaka ekrandır.`
+        ],
+        correct: 2,
+        explanation: `İlişki nedensellik değildir. Dikkat güçlüğü olan çocuklar ekrana daha çok yöneliyor olabilir ya da üçüncü bir etken ikisini de etkiliyor olabilir.`
+      },
+      {
+        id: 40,
+        topic: `Etmen & Araştırma`,
+        stem: `“Otizmli çocuğu olan aileler kaynaştırma sürecini nasıl deneyimliyor?” sorusunu yanıtlamak için en uygun araştırma türü hangisidir?`,
+        options: [
+          `Nitel araştırma (ör. görüşme, olgubilim)`,
+          `Deneysel araştırma`,
+          `Meta-analiz`,
+          `İlişkisel tarama`,
+          `Tek denekli araştırma`
+        ],
+        correct: 0,
+        explanation: `Deneyimi ve anlamı derinlemesine inceleyen sorular nitel desen ister. “İşe yarar mı?” sorusu deneysel desen ister.`
+      },
+      {
+        id: 41,
+        topic: `Etmen & Araştırma`,
+        stem: `“Bir özel eğitim okulunda 6 öğrenciye 3 hafta boyunca müzik etkinlikleri uygulanmıştır. Öğretmenler sosyal becerilerin arttığını gözlemiştir. Bulgular, müzik etkinliklerinin tüm otizmli çocukların sosyal becerilerini geliştirdiğini kanıtlamaktadır.” Aşağıdakilerden hangisi bu özetteki sorunlardan biri değildir?`,
+        options: [
+          `Karşılaştırma grubunun ya da ön ölçümün olmaması`,
+          `Ölçümü uygulamayı yapan öğretmenlerin yapması`,
+          `Çalışmanın bir özel eğitim okulunda yapılmış olması`,
+          `6 öğrenciden tüm otizmli çocuklara genelleme yapılması`,
+          `Örneklem “özel eğitim okulu”, sonuç “otizmli çocuklar” iken bulgunun “kanıt” sayılması`
+        ],
+        correct: 2,
+        explanation: `Araştırmanın bir özel eğitim okulunda yapılması kendi başına sorun değildir. Diğerleri yöntem, ölçüm ve genelleme sorunlarıdır.`
+      },
+      {
+        id: 42,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Bir toplantıda bir meslektaş konuşmacıyı sessizce dinliyor; ama tek amacı onu zor duruma düşürecek bir açık yakalamak. Bu, hangi etkisiz dinleme türüdür?`,
+        options: [
+          `Seçerek dinleme`,
+          `Görünüşte dinleme`,
+          `Savunucu dinleme`,
+          `Tuzak kurucu dinleme`,
+          `Empatik dinleme`
+        ],
+        correct: 3,
+        explanation: `Karşısındakini zor duruma düşürecek fırsatı bekleyerek dinlemek tuzak kurucu dinlemedir.`
+      },
+      {
+        id: 43,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Eleştirel okumayla ilgili aşağıdaki ifadelerden hangisi doğrudur?`,
+        options: [
+          `Eleştirel okuma, metindeki kusurları avlamaktır.`,
+          `Eleştirel okur metne düşmanca değil uyanık yaklaşır ve metnin kendisini nereye götürdüğünü fark eder.`,
+          `Eleştirel okuma, yazara itiraz etmek için okumaktır.`,
+          `“Kitapta yazıyorsa doğrudur” tutumu eleştirel okumanın bir parçasıdır.`,
+          `Eleştirel okuma yalnızca akıcı okuyabilen öğrencilere öğretilebilir.`
+        ],
+        correct: 1,
+        explanation: `Eleştirel okurun amacı metni doğru anlamak ve metnin güdümünden kurtulmaktır.`
+      },
+      {
+        id: 44,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Bir öğretmen, velilerin paylaştığı bir sağlık sitesinin güvenilir olup olmadığını anlamak istiyor. Aşağıdakilerden hangisi yanal okumaya örnektir?`,
+        options: [
+          `Sitenin “Hakkımızda” sayfasını dikkatle okumak`,
+          `Sitenin logosunun ve tasarımının profesyonel olup olmadığına bakmak`,
+          `Sitedeki makaleyi baştan sona iki kez okumak`,
+          `Sitenin adresinin “.org” ile bitip bitmediğine bakmak`,
+          `Yeni sekmeler açıp sitenin arkasındaki kurum hakkında başka kaynakların ne dediğine bakmak`
+        ],
+        correct: 4,
+        explanation: `Site hakkındaki bilgiyi sitenin kendisinden almak dikey okumadır. Yanal okumada kaynak, başkalarının onun hakkında söyledikleriyle tanınır.`
+      },
+      {
+        id: 45,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Aşağıdakilerden hangisi eleştirel bir okuru ikna edecek yazının ilkelerinden biri değildir?`,
+        options: [
+          `İddiayı kanıtla desteklemek`,
+          `Temel kavramları tanımlayıp tutarlı kullanmak`,
+          `Yazıya yön veren değerleri açıkça belirtmek`,
+          `Kaynakları eksiksiz ve doğru vermek`,
+          `Etkiyi artırmak için kapsamlı genellemeler kullanmak`
+        ],
+        correct: 4,
+        explanation: `Eleştirel yazmada kapsamlı genellemelerden kaçınılır. Eleştirel yazma, eleştirel okumanın tersinden okunmasıdır.`
+      },
+      {
+        id: 46,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Eleştirel düşünmeyi ölçmenin zorluklarıyla ilgili “Doğru cevap her zaman iyi düşünme demek değildir” ifadesi neyi anlatır?`,
+        options: [
+          `Doğru cevap veren öğrenci her zaman iyi düşünmüştür.`,
+          `Yanlış cevap veren öğrenci hiç düşünmemiştir.`,
+          `Eleştirel düşünme hiçbir şekilde ölçülemez.`,
+          `Öğrenci doğru cevaba ezberle, tahminle ya da şansla da ulaşabilir; cevap düşünme sürecini tek başına göstermez.`,
+          `Yalnızca çoktan seçmeli testler kullanılmalıdır.`
+        ],
+        correct: 3,
+        explanation: `Düşünmeyi doğrudan göremeyiz, yalnızca ürününü görürüz. Bu yüzden gerekçeye ve sürece de bakmak gerekir.`
+      },
+      {
+        id: 47,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Bir öğrenci Likert tipi bir eleştirel düşünme eğilimi ölçeğinden çok yüksek puan alıyor. Bu puan için en doğru yorum hangisidir?`,
+        options: [
+          `Öğrencinin eleştirel düşünme becerileri kesinlikle çok gelişmiştir.`,
+          `Öğrenci kendini eleştirel düşünmeye yatkın görmektedir; ancak puan onun ne yapabildiğini değil, kendini nasıl algıladığını gösterir.`,
+          `Öğrenci bir beceri testinden de mutlaka yüksek puan alır.`,
+          `Öğrencinin eleştirel düşünme becerisi düşüktür.`,
+          `Bu tür ölçekler hiçbir bilgi vermez.`
+        ],
+        correct: 1,
+        explanation: `Öz bildirim ölçekleri eğilimi ve kişinin kendini algılayışını ölçer; beceriyi ölçmez.`
+      },
+      {
+        id: 48,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Aşağıdaki ölçek maddelerinden hangisi ters puanlanan bir maddedir?`,
+        options: [
+          `“Bilgi edindiğim kaynağın güvenilirliğini sorgulamam.”`,
+          `“İnandıklarımın tümü için dayanaklarım olmalı.”`,
+          `“Bir soruyu cevaplamadan önce soruyu tam olarak anlamaya çalışırım.”`,
+          `“Ulaştığım bilgilerin ne derece güvenilir olduğunu sorgularım.”`,
+          `“Yargıya varmadan önce bilginin kaynağının güvenirliğini kontrol ederim.”`
+        ],
+        correct: 0,
+        explanation: `Bu maddeye katılmak düşük eğilim gösterir. Ters maddeler, her maddeye düşünmeden “katılıyorum” diyen kişiyi fark etmek için kullanılır.`
+      },
+      {
+        id: 49,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Bir öğretmen, öğrencilerinin yazdığı kısa görüş metinlerini “görüş, kanıt, farklı görüş, sonuç” ölçütleri ve üç düzeyle (başlıyor, gelişiyor, başarıyor) değerlendiriyor. Bu ölçme aracının en önemli katkısı nedir?`,
+        options: [
+          `Yalnızca doğru cevap sayısını verir.`,
+          `Öğrencinin kendini nasıl algıladığını ölçer.`,
+          `Öğrencileri birbiriyle sıralamak için tek bir puan üretir.`,
+          `Yalnızca çoktan seçmeli sınavlarda kullanılabilir.`,
+          `İyi düşünmeyi görünür ölçütlere dönüştürür ve öğretimin hangi alana odaklanacağını gösterir.`
+        ],
+        correct: 4,
+        explanation: `Rubrik, öğrenciye neyin beklendiğini önceden gösterir; tek bir not yerine gelişmesi gereken alanı ortaya koyar.`
+      },
+      {
+        id: 50,
+        topic: `Okuma, Yazma & Ölçme`,
+        stem: `Ayşe Öğretmen, hafif düzeyde zihin yetersizliği olan öğrencilerle 8 haftalık bir Sokratik sorgulama programı uyguluyor ve yetişkinler için geliştirilmiş, yoğun okuma gerektiren çoktan seçmeli bir testi ön test ve son test olarak kullanıyor. Puanlar değişmeyince “Program işe yaramadı” diyor. En uygun değerlendirme hangisidir?`,
+        options: [
+          `Ölçme aracı uygun değilse “değişiklik yok” sonucu öğrenci ya da program hakkında değil, araç hakkında bilgi verir.`,
+          `Puanlar değişmediğine göre program kesinlikle işe yaramamıştır.`,
+          `Öğrencilerin eleştirel düşünme kapasitesi yoktur.`,
+          `Test standart olduğu için sonuç tartışılamaz.`,
+          `Program süresi uzatılırsa aynı test mutlaka artış gösterir.`
+        ],
+        correct: 0,
+        explanation: `Yetişkin testi okumayı ölçer ve programda öğretilen diyalog becerisini yakalamaz. Resimli senaryo, sözlü yanıt, rubrik ve gözlem kullanılmalıdır.`
+      }
+    ];
+
+    function createSequentialOrder() {
+      return QUESTIONS.map(function(q) { return q.id; });
+    }
+
+    function createShuffledOrder() {
+      const ids = createSequentialOrder();
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = ids[i];
+        ids[i] = ids[j];
+        ids[j] = tmp;
+      }
+      return ids;
+    }
+
+    function createDefaultState() {
+      return {
+        version: 1,
+        username: ``,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        mode: `sequential`,
+        order: createSequentialOrder(),
+        cursor: 0,
+        answers: {},
+        eliminatedByHint: {},
+        reviewQueue: [],
+        reviewCursor: 0,
+        reviewAnswers: {},
+        topicFilter: `all`,
+        statusFilter: `all`,
+        soundEnabled: true,
+        view: `welcome`
+      };
+    }
+
+    let appState = createDefaultState();
+    let welcomeMode = `sequential`;
+    let audioCtx = null;
+    let resetArmTimer = null;
+
+    function getBrowserStorage() {
+      try {
+        const storageProp = `local` + `Storage`;
+        return window[storageProp] || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const apiState = await window.notebookAppApi.getAppState();
+          if (apiState && typeof apiState === `object` && apiState.username) {
+            return apiState;
+          }
+        } catch (e) {}
+      }
+      const store = getBrowserStorage();
+      if (store) {
+        try {
+          const raw = store.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === `object` && parsed.username) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function persistState() {
+      const payload = Object.assign({}, appState, { updatedAt: Date.now() });
+      const store = getBrowserStorage();
+      if (store) {
+        try {
+          store.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(payload);
+        } catch (e) {}
+      }
+    }
+
+    async function clearSavedState() {
+      const store = getBrowserStorage();
+      if (store) {
+        try {
+          store.removeItem(STORAGE_KEY);
+        } catch (e) {}
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({});
+        } catch (e) {}
+      }
+    }
+
+    function playTone(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        if (type === `correct`) {
+          const osc1 = audioCtx.createOscillator();
+          const gain1 = audioCtx.createGain();
+          osc1.type = `triangle`;
+          osc1.frequency.setValueAtTime(523.25, now);
+          osc1.frequency.setValueAtTime(659.25, now + 0.08);
+          osc1.frequency.setValueAtTime(783.99, now + 0.16);
+          gain1.gain.setValueAtTime(0.001, now);
+          gain1.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc1.connect(gain1);
+          gain1.connect(audioCtx.destination);
+          osc1.start(now);
+          osc1.stop(now + 0.35);
+        } else if (type === `wrong`) {
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.type = `sawtooth`;
+          osc2.frequency.setValueAtTime(220, now);
+          osc2.frequency.linearRampToValueAtTime(155, now + 0.22);
+          gain2.gain.setValueAtTime(0.001, now);
+          gain2.gain.exponentialRampToValueAtTime(0.1, now + 0.02);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc2.connect(gain2);
+          gain2.connect(audioCtx.destination);
+          osc2.start(now);
+          osc2.stop(now + 0.26);
+        } else if (type === `hint`) {
+          const osc3 = audioCtx.createOscillator();
+          const gain3 = audioCtx.createGain();
+          osc3.type = `sine`;
+          osc3.frequency.setValueAtTime(440, now);
+          osc3.frequency.setValueAtTime(587.33, now + 0.06);
+          gain3.gain.setValueAtTime(0.001, now);
+          gain3.gain.exponentialRampToValueAtTime(0.1, now + 0.02);
+          gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc3.connect(gain3);
+          gain3.connect(audioCtx.destination);
+          osc3.start(now);
+          osc3.stop(now + 0.19);
+        }
+      } catch (e) {}
+    }
+
+    function getRankInfo(correctCount, score) {
+      if (correctCount >= 45 || score >= 5500) return `Güçlü Anlamda Bilge`;
+      if (correctCount >= 35 || score >= 3800) return `Safsata Avcısı`;
+      if (correctCount >= 22 || score >= 2200) return `Sokratik Sorgulayıcı`;
+      if (correctCount >= 10 || score >= 900) return `Analitik Gözlemci`;
+      return `Meraklı Okur`;
+    }
+
+    function getQuestionById(id) {
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (QUESTIONS[i].id === id) return QUESTIONS[i];
+      }
+      return QUESTIONS[0];
+    }
+
+    function getWrongQuestionIds() {
+      const wrong = [];
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = appState.answers[String(q.id)];
+        if (ans && !ans.correct) {
+          wrong.push(q.id);
+        }
+      }
+      return wrong;
+    }
+
+    function getActiveQueue() {
+      if (appState.mode === `wrong_review` && appState.reviewQueue.length > 0) {
+        return appState.reviewQueue;
+      }
+      return appState.order;
+    }
+
+    function getActiveCursor() {
+      if (appState.mode === `wrong_review`) {
+        return Math.min(Math.max(0, appState.reviewCursor), Math.max(0, appState.reviewQueue.length - 1));
+      }
+      return Math.min(Math.max(0, appState.cursor), Math.max(0, appState.order.length - 1));
+    }
+
+    function getActiveAnswerMap() {
+      if (appState.mode === `wrong_review`) {
+        return appState.reviewAnswers;
+      }
+      return appState.answers;
+    }
+
+    function selectWelcomeMode(mode) {
+      welcomeMode = mode;
+      const seqCard = document.getElementById(`welcome-mode-seq`);
+      const shufCard = document.getElementById(`welcome-mode-shuf`);
+      if (seqCard) seqCard.classList.toggle(`selected`, mode === `sequential`);
+      if (shufCard) shufCard.classList.toggle(`selected`, mode === `shuffled`);
+    }
+
+    function handleWelcomeSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById(`username-input`);
+      const errEl = document.getElementById(`username-error`);
+      if (!input) return;
+      const name = input.value.trim();
+      if (name.length < 2) {
+        if (errEl) errEl.textContent = `Lütfen en az 2 karakterden oluşan bir kullanıcı adı girin.`;
+        input.focus();
+        return;
+      }
+      if (errEl) errEl.textContent = ``;
+
+      appState = createDefaultState();
+      appState.username = name;
+      appState.mode = welcomeMode;
+      appState.order = welcomeMode === `shuffled` ? createShuffledOrder() : createSequentialOrder();
+      appState.view = `play`;
+
+      persistState();
+      renderAll();
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      persistState();
+      renderHeaderControls();
+    }
+
+    function toggleSummaryView() {
+      if (!appState.username) return;
+      appState.view = appState.view === `summary` ? `play` : `summary`;
+      persistState();
+      renderAll();
+    }
+
+    function selectOption(optionIdx) {
+      const queue = getActiveQueue();
+      const cursor = getActiveCursor();
+      const qId = queue[cursor];
+      const q = getQuestionById(qId);
+      const ansMap = getActiveAnswerMap();
+      const key = String(qId);
+
+      if (ansMap[key]) return;
+      const eliminated = appState.eliminatedByHint[key] || [];
+      if (eliminated.indexOf(optionIdx) !== -1) return;
+
+      const isCorrect = optionIdx === q.correct;
+      const usedHint = eliminated.length > 0;
+      let earnedPoints = 0;
+
+      if (appState.mode === `wrong_review`) {
+        if (isCorrect) {
+          earnedPoints = usedHint ? 30 : 50;
+          appState.score += earnedPoints;
+          appState.streak += 1;
+          if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+          if (appState.answers[key]) {
+            appState.answers[key] = {
+              selected: optionIdx,
+              correct: true,
+              points: earnedPoints,
+              usedHint: usedHint,
+              recovered: true
+            };
+          }
+        } else {
+          appState.streak = 0;
+        }
+        ansMap[key] = {
+          selected: optionIdx,
+          correct: isCorrect,
+          points: earnedPoints,
+          usedHint: usedHint
+        };
+      } else {
+        if (isCorrect) {
+          if (usedHint) {
+            earnedPoints = 60;
+            appState.streak = 0;
+          } else {
+            const streakBonus = Math.min(appState.streak * 20, 100);
+            earnedPoints = 100 + streakBonus;
+            appState.streak += 1;
+            if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+          }
+          appState.score += earnedPoints;
+        } else {
+          appState.streak = 0;
+        }
+        appState.answers[key] = {
+          selected: optionIdx,
+          correct: isCorrect,
+          points: earnedPoints,
+          usedHint: usedHint
+        };
+      }
+
+      playTone(isCorrect ? `correct` : `wrong`);
+      persistState();
+      renderAll();
+    }
+
+    function useHint() {
+      const queue = getActiveQueue();
+      const cursor = getActiveCursor();
+      const qId = queue[cursor];
+      const q = getQuestionById(qId);
+      const ansMap = getActiveAnswerMap();
+      const key = String(qId);
+
+      if (ansMap[key]) return;
+      if (appState.eliminatedByHint[key] && appState.eliminatedByHint[key].length > 0) return;
+
+      const wrongIndices = [];
+      for (let i = 0; i < q.options.length; i++) {
+        if (i !== q.correct) wrongIndices.push(i);
+      }
+      for (let i = wrongIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = wrongIndices[i];
+        wrongIndices[i] = wrongIndices[j];
+        wrongIndices[j] = tmp;
+      }
+
+      appState.eliminatedByHint[key] = [wrongIndices[0], wrongIndices[1]];
+      playTone(`hint`);
+      persistState();
+      renderQuestionCard();
+    }
+
+    function navigateQuestion(delta) {
+      const queue = getActiveQueue();
+      const cursor = getActiveCursor();
+      const next = cursor + delta;
+
+      if (next >= queue.length) {
+        appState.view = `summary`;
+        persistState();
+        renderAll();
+        return;
+      }
+      if (next < 0) return;
+
+      if (appState.mode === `wrong_review`) {
+        appState.reviewCursor = next;
+      } else {
+        appState.cursor = next;
+      }
+      persistState();
+      renderAll();
+    }
+
+    function jumpToQuestion(qId) {
+      if (appState.mode === `wrong_review`) {
+        appState.mode = `sequential`;
+        appState.order = createSequentialOrder();
+      }
+      const idx = appState.order.indexOf(qId);
+      if (idx !== -1) {
+        appState.cursor = idx;
+      }
+      appState.view = `play`;
+      persistState();
+      renderAll();
+    }
+
+    function handleTopicFilterChange(topicVal) {
+      appState.topicFilter = topicVal;
+      persistState();
+      renderQuestionMap();
+    }
+
+    function setStatusFilter(statusVal) {
+      appState.statusFilter = statusVal;
+      persistState();
+      renderQuestionMap();
+    }
+
+    function switchMode(newMode) {
+      if (newMode === `sequential`) {
+        appState.mode = `sequential`;
+        const currentQId = getActiveQueue()[getActiveCursor()] || 1;
+        appState.order = createSequentialOrder();
+        const found = appState.order.indexOf(currentQId);
+        appState.cursor = found !== -1 ? found : 0;
+      } else if (newMode === `shuffled`) {
+        appState.mode = `shuffled`;
+        appState.order = createShuffledOrder();
+        let firstUnanswered = 0;
+        for (let i = 0; i < appState.order.length; i++) {
+          if (!appState.answers[String(appState.order[i])]) {
+            firstUnanswered = i;
+            break;
+          }
+        }
+        appState.cursor = firstUnanswered;
+      }
+      appState.view = `play`;
+      persistState();
+      renderAll();
+    }
+
+    function startWrongReview() {
+      const wrongIds = getWrongQuestionIds();
+      if (wrongIds.length === 0) return;
+      appState.mode = `wrong_review`;
+      appState.reviewQueue = wrongIds;
+      appState.reviewCursor = 0;
+      appState.reviewAnswers = {};
+      for (let i = 0; i < wrongIds.length; i++) {
+        delete appState.eliminatedByHint[String(wrongIds[i])];
+      }
+      appState.view = `play`;
+      persistState();
+      renderAll();
+    }
+
+    function startWrongReviewFromSummary() {
+      startWrongReview();
+    }
+
+    function handleRenameSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById(`rename-input`);
+      const fb = document.getElementById(`rename-feedback`);
+      if (!input) return;
+      const nextName = input.value.trim();
+      if (nextName.length < 2) {
+        if (fb) {
+          fb.className = `inline-message`;
+          fb.textContent = `Kullanıcı adı en az 2 karakter olmalıdır.`;
+        }
+        return;
+      }
+      appState.username = nextName;
+      persistState();
+      renderHud();
+      if (fb) {
+        fb.className = `inline-message inline-message-ok`;
+        fb.textContent = `Kullanıcı adı güncellendi.`;
+      }
+    }
+
+    function disarmReset() {
+      if (resetArmTimer) {
+        clearTimeout(resetArmTimer);
+        resetArmTimer = null;
+      }
+      const btn1 = document.getElementById(`reset-btn`);
+      const btn2 = document.getElementById(`summary-reset-btn`);
+      const cancelBtn = document.getElementById(`reset-cancel-btn`);
+      if (btn1) {
+        btn1.dataset.armed = `false`;
+        const lbl = document.getElementById(`reset-btn-label`);
+        if (lbl) lbl.textContent = `Oyunu Sıfırla`;
+      }
+      if (btn2) {
+        btn2.dataset.armed = `false`;
+        btn2.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Yeni Oyun Başlat</span>`;
+      }
+      if (cancelBtn) cancelBtn.classList.add(`hidden`);
+      refreshIcons();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        if (btn.id === `reset-btn`) {
+          const lbl = document.getElementById(`reset-btn-label`);
+          if (lbl) lbl.textContent = `Emin misin? Tekrar Tıkla`;
+          const cancelBtn = document.getElementById(`reset-cancel-btn`);
+          if (cancelBtn) cancelBtn.classList.remove(`hidden`);
+        } else {
+          btn.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true"></i><span>Onaylamak için tekrar tıkla</span>`;
+          refreshIcons();
+        }
+        if (resetArmTimer) clearTimeout(resetArmTimer);
+        resetArmTimer = setTimeout(disarmReset, 4500);
+        return;
+      }
+
+      disarmReset();
+      const preserveSound = appState.soundEnabled;
+      appState = createDefaultState();
+      appState.soundEnabled = preserveSound;
+      welcomeMode = `sequential`;
+      selectWelcomeMode(`sequential`);
+      clearSavedState();
+
+      const uInput = document.getElementById(`username-input`);
+      if (uInput) uInput.value = ``;
+      const errEl = document.getElementById(`username-error`);
+      if (errEl) errEl.textContent = ``;
+      renderAll();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderHeaderControls() {
+      const soundBtn = document.getElementById(`sound-toggle-btn`);
+      const soundLabel = document.getElementById(`sound-toggle-label`);
+      if (soundBtn && soundLabel) {
+        soundLabel.textContent = appState.soundEnabled ? `Ses: Açık` : `Ses: Kapalı`;
+        const iconName = appState.soundEnabled ? `volume-2` : `volume-x`;
+        soundBtn.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i><span id="sound-toggle-label">${soundLabel.textContent}</span>`;
+      }
+
+      const sumBtn = document.getElementById(`summary-toggle-btn`);
+      if (sumBtn) {
+        if (!appState.username) {
+          sumBtn.classList.add(`hidden`);
+        } else {
+          sumBtn.classList.remove(`hidden`);
+          const isSummary = appState.view === `summary`;
+          sumBtn.innerHTML = isSummary
+            ? `<i data-lucide="gamepad-2" aria-hidden="true"></i><span id="summary-toggle-label">Oyuna Dön</span>`
+            : `<i data-lucide="bar-chart-2" aria-hidden="true"></i><span id="summary-toggle-label">Karnemi Gör</span>`;
+        }
+      }
+    }
+
+    function renderHud() {
+      const answeredIds = Object.keys(appState.answers);
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (let i = 0; i < answeredIds.length; i++) {
+        if (appState.answers[answeredIds[i]].correct) correctCount += 1;
+        else wrongCount += 1;
+      }
+      const totalAnswered = answeredIds.length;
+      const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+      const pct = Math.round((totalAnswered / QUESTIONS.length) * 100);
+
+      const uEl = document.getElementById(`hud-username`);
+      const rEl = document.getElementById(`hud-rank`);
+      const sEl = document.getElementById(`hud-score`);
+      const aEl = document.getElementById(`hud-accuracy`);
+      const stEl = document.getElementById(`hud-streak`);
+      const bsEl = document.getElementById(`hud-best-streak`);
+      const ptEl = document.getElementById(`hud-progress-text`);
+      const pbEl = document.getElementById(`hud-progress-bar`);
+      const cEl = document.getElementById(`hud-counts`);
+
+      if (uEl) uEl.textContent = appState.username;
+      if (rEl) rEl.textContent = getRankInfo(correctCount, appState.score);
+      if (sEl) sEl.textContent = appState.score.toLocaleString(`tr-TR`);
+      if (aEl) aEl.textContent = `Başarı: %${accuracy}`;
+      if (stEl) stEl.textContent = `${appState.streak}x`;
+      if (bsEl) bsEl.textContent = `En İyi Seri: ${appState.bestStreak}x`;
+      if (ptEl) ptEl.textContent = `${totalAnswered} / ${QUESTIONS.length}`;
+      if (pbEl) pbEl.style.width = `${pct}%`;
+      if (cEl) cEl.textContent = `${correctCount} Doğru · ${wrongCount} Yanlış`;
+    }
+
+    function renderQuestionCard() {
+      const queue = getActiveQueue();
+      const cursor = getActiveCursor();
+      const qId = queue[cursor];
+      const q = getQuestionById(qId);
+      const ansMap = getActiveAnswerMap();
+      const key = String(qId);
+      const record = ansMap[key] || null;
+      const eliminated = appState.eliminatedByHint[key] || [];
+
+      const counterBadge = document.getElementById(`question-counter-badge`);
+      const topicLabel = document.getElementById(`question-topic-label`);
+      const reviewBadge = document.getElementById(`review-mode-badge`);
+      const hintBtn = document.getElementById(`hint-btn`);
+      const stemEl = document.getElementById(`question-stem`);
+      const optionsEl = document.getElementById(`options-list`);
+      const fbPanel = document.getElementById(`feedback-panel`);
+      const fbVerdict = document.getElementById(`feedback-verdict`);
+      const fbPoints = document.getElementById(`feedback-points-badge`);
+      const fbExp = document.getElementById(`feedback-explanation`);
+      const prevBtn = document.getElementById(`prev-btn`);
+      const nextBtn = document.getElementById(`next-btn`);
+      const nextLbl = document.getElementById(`next-btn-label`);
+
+      if (counterBadge) {
+        counterBadge.textContent = appState.mode === `wrong_review`
+          ? `TELAFİ ${cursor + 1} / ${queue.length} (#${q.id})`
+          : `SORU ${q.id} / ${QUESTIONS.length}`;
+      }
+      if (topicLabel) topicLabel.textContent = q.topic;
+      if (reviewBadge) reviewBadge.classList.toggle(`hidden`, appState.mode !== `wrong_review`);
+
+      if (hintBtn) {
+        hintBtn.disabled = Boolean(record) || eliminated.length > 0;
+        hintBtn.innerHTML = eliminated.length > 0
+          ? `<i data-lucide="check" aria-hidden="true"></i><span>50/50 Kullanıldı</span>`
+          : `<i data-lucide="wand-2" aria-hidden="true"></i><span>50/50 İpucu</span>`;
+      }
+
+      if (stemEl) stemEl.textContent = q.stem;
+
+      if (optionsEl) {
+        let html = ``;
+        for (let i = 0; i < q.options.length; i++) {
+          const isElim = eliminated.indexOf(i) !== -1;
+          let classes = `option-btn`;
+          let statusIcon = ``;
+
+          if (record) {
+            if (i === q.correct) {
+              classes += ` is-correct`;
+              statusIcon = `<i data-lucide="check-circle-2" aria-hidden="true"></i>`;
+            } else if (i === record.selected && !record.correct) {
+              classes += ` is-wrong`;
+              statusIcon = `<i data-lucide="x-circle" aria-hidden="true"></i>`;
+            } else {
+              classes += ` is-dimmed`;
+            }
+          } else if (isElim) {
+            classes += ` is-eliminated`;
+          }
+
+          const disabledAttr = (record || isElim) ? `disabled` : ``;
+          html += `
+            <button type="button" class="${classes}" onclick="selectOption(${i})" ${disabledAttr}>
+              <span class="option-key">${OPTION_LETTERS[i]}</span>
+              <span class="option-text">${escapeHtml(q.options[i])}</span>
+              <span>${statusIcon}</span>
+            </button>
+          `;
+        }
+        optionsEl.innerHTML = html;
+      }
+
+      if (fbPanel && fbVerdict && fbPoints && fbExp) {
+        if (record) {
+          fbPanel.classList.remove(`hidden`, `is-correct`, `is-wrong`);
+          fbPanel.classList.add(record.correct ? `is-correct` : `is-wrong`);
+
+          if (record.correct) {
+            fbVerdict.innerHTML = `<i data-lucide="check-circle-2" aria-hidden="true"></i><span>Doğru Cevap! (${OPTION_LETTERS[q.correct]})</span>`;
+            fbPoints.className = `stamp stamp-positive`;
+            fbPoints.textContent = `+${record.points} PUAN`;
+          } else {
+            fbVerdict.innerHTML = `<i data-lucide="x-circle" aria-hidden="true"></i><span>Yanlış Seçim — Doğru Cevap: ${OPTION_LETTERS[q.correct]}</span>`;
+            fbPoints.className = `stamp stamp-error`;
+            fbPoints.textContent = `0 PUAN · SERİ SIFIRLANDI`;
+          }
+          fbExp.textContent = q.explanation;
+        } else {
+          fbPanel.classList.add(`hidden`);
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = cursor <= 0;
+      if (nextBtn && nextLbl) {
+        nextLbl.textContent = cursor >= queue.length - 1 ? `Karnemi Gör` : `Sonraki Soru`;
+      }
+    }
+
+    function renderQuestionMap() {
+      const mapEl = document.getElementById(`question-map`);
+      const countEl = document.getElementById(`map-visible-count`);
+      const topicSelect = document.getElementById(`topic-filter-select`);
+      if (!mapEl) return;
+
+      if (topicSelect) topicSelect.value = appState.topicFilter;
+
+      const pills = [`all`, `unanswered`, `wrong`];
+      for (let i = 0; i < pills.length; i++) {
+        const pBtn = document.getElementById(`filter-${pills[i]}`);
+        if (pBtn) pBtn.classList.toggle(`active`, appState.statusFilter === pills[i]);
+      }
+
+      const activeQId = getActiveQueue()[getActiveCursor()];
+      let visibleCount = 0;
+      let html = ``;
+
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = appState.answers[String(q.id)];
+
+        if (appState.topicFilter !== `all` && q.topic !== appState.topicFilter) continue;
+        if (appState.statusFilter === `unanswered` && ans) continue;
+        if (appState.statusFilter === `wrong` && (!ans || ans.correct)) continue;
+
+        visibleCount += 1;
+        let cls = `map-tile`;
+        if (q.id === activeQId && appState.view === `play`) cls += ` is-current`;
+        else if (ans && ans.correct) cls += ` is-correct`;
+        else if (ans && !ans.correct) cls += ` is-wrong`;
+
+        html += `<button type="button" class="${cls}" onclick="jumpToQuestion(${q.id})" aria-label="Soru ${q.id}">${q.id}</button>`;
+      }
+
+      if (visibleCount === 0) {
+        html = `<p style="grid-column: 1 / -1; margin: 0; font-size: var(--label-size); color: var(--on-surface-variant);">Bu filtreye uygun soru kalmadı.</p>`;
+      }
+      mapEl.innerHTML = html;
+      if (countEl) countEl.textContent = `${visibleCount} Soru`;
+    }
+
+    function renderTopicBars(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      let html = ``;
+      for (let t = 0; t < TOPICS.length; t++) {
+        const topic = TOPICS[t];
+        let total = 0;
+        let correct = 0;
+        let answered = 0;
+
+        for (let i = 0; i < QUESTIONS.length; i++) {
+          if (QUESTIONS[i].topic === topic.id) {
+            total += 1;
+            const ans = appState.answers[String(QUESTIONS[i].id)];
+            if (ans) {
+              answered += 1;
+              if (ans.correct) correct += 1;
+            }
+          }
+        }
+        const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        html += `
+          <div class="topic-row">
+            <div class="topic-meta">
+              <span class="topic-name">${escapeHtml(topic.label)}</span>
+              <span class="topic-stat">${correct}/${total} (${answered} çözüldü)</span>
+            </div>
+            <div class="topic-track" aria-hidden="true">
+              <div class="topic-fill ${topic.colorClass}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderControlsPanel() {
+      const seqBtn = document.getElementById(`mode-seq-btn`);
+      const shufBtn = document.getElementById(`mode-shuf-btn`);
+      const revBtn = document.getElementById(`mode-review-btn`);
+      const revLbl = document.getElementById(`review-btn-label`);
+      const renameInput = document.getElementById(`rename-input`);
+
+      if (seqBtn) seqBtn.className = `btn ${appState.mode === `sequential` ? `btn-active` : `btn-secondary`}`;
+      if (shufBtn) shufBtn.className = `btn ${appState.mode === `shuffled` ? `btn-active` : `btn-secondary`}`;
+
+      const wrongCount = getWrongQuestionIds().length;
+      if (revBtn && revLbl) {
+        revBtn.disabled = wrongCount === 0;
+        revLbl.textContent = `Yanlışları Tekrarla (${wrongCount})`;
+      }
+
+      if (renameInput && document.activeElement !== renameInput) {
+        renameInput.value = appState.username;
+      }
+    }
+
+    function renderSummary() {
+      const answeredIds = Object.keys(appState.answers);
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (let i = 0; i < answeredIds.length; i++) {
+        if (appState.answers[answeredIds[i]].correct) correctCount += 1;
+        else wrongCount += 1;
+      }
+      const totalAnswered = answeredIds.length;
+      const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+      const rankBadge = document.getElementById(`summary-rank-badge`);
+      const leadEl = document.getElementById(`summary-lead`);
+      const scoreVal = document.getElementById(`summary-score-val`);
+      const statsLine = document.getElementById(`summary-stats-line`);
+      const revBtn = document.getElementById(`summary-review-btn`);
+      const revLbl = document.getElementById(`summary-review-label`);
+
+      if (rankBadge) rankBadge.textContent = getRankInfo(correctCount, appState.score);
+      if (leadEl) {
+        leadEl.textContent = totalAnswered === QUESTIONS.length
+          ? `${appState.username}, 50 soruluk final çalışma maratonunu tamamladın!`
+          : `${appState.username}, şu ana kadar ${totalAnswered} / ${QUESTIONS.length} soruyu yanıtladın.`;
+      }
+      if (scoreVal) scoreVal.textContent = `${appState.score.toLocaleString(`tr-TR`)} Puan`;
+      if (statsLine) {
+        statsLine.textContent = `${correctCount} Doğru · ${wrongCount} Yanlış · Başarı Oranı: %${accuracy} · En İyi Seri: ${appState.bestStreak}x`;
+      }
+      if (revBtn && revLbl) {
+        revBtn.disabled = wrongCount === 0;
+        revLbl.textContent = wrongCount > 0 ? `Yanlışları Tekrar Çöz (${wrongCount})` : `Yanlış Soru Yok`;
+      }
+      renderTopicBars(`summary-topic-bars`);
+    }
+
+    function renderAll() {
+      const welcomeSec = document.getElementById(`welcome-section`);
+      const hudSec = document.getElementById(`hud-section`);
+      const gameSec = document.getElementById(`game-section`);
+      const summarySec = document.getElementById(`summary-section`);
+
+      const isRegistered = Boolean(appState.username);
+
+      if (welcomeSec) welcomeSec.classList.toggle(`hidden`, isRegistered);
+      if (hudSec) hudSec.classList.toggle(`hidden`, !isRegistered);
+      if (gameSec) gameSec.classList.toggle(`hidden`, !isRegistered || appState.view === `summary`);
+      if (summarySec) summarySec.classList.toggle(`hidden`, !isRegistered || appState.view !== `summary`);
+
+      renderHeaderControls();
+      if (isRegistered) {
+        renderHud();
+        if (appState.view === `summary`) {
+          renderSummary();
+        } else {
+          renderQuestionCard();
+          renderQuestionMap();
+          renderTopicBars(`topic-bars`);
+          renderControlsPanel();
+        }
+      }
+      refreshIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function handleKeydown(event) {
+      if (!appState.username || appState.view !== `play`) return;
+      const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : ``;
+      if (tag === `input` || tag === `textarea` || tag === `select`) return;
+
+      const keyUpper = event.key ? event.key.toUpperCase() : ``;
+      const letterIdx = OPTION_LETTERS.indexOf(keyUpper);
+      if (letterIdx !== -1) {
+        event.preventDefault();
+        selectOption(letterIdx);
+        return;
+      }
+      if (event.key >= `1` && event.key <= `5`) {
+        event.preventDefault();
+        selectOption(Number(event.key) - 1);
+        return;
+      }
+      if (event.key === `Enter` || event.key === `ArrowRight`) {
+        const queue = getActiveQueue();
+        const cursor = getActiveCursor();
+        const ansMap = getActiveAnswerMap();
+        if (ansMap[String(queue[cursor])]) {
+          event.preventDefault();
+          navigateQuestion(1);
+        }
+      } else if (event.key === `ArrowLeft`) {
+        const cursor = getActiveCursor();
+        if (cursor > 0) {
+          event.preventDefault();
+          navigateQuestion(-1);
+        }
+      }
+    }
+
+    async function initApp() {
+      document.addEventListener(`keydown`, handleKeydown);
+      const saved = await loadSavedState();
+      if (saved) {
+        const def = createDefaultState();
+        appState = Object.assign(def, saved);
+        if (!Array.isArray(appState.order) || appState.order.length !== QUESTIONS.length) {
+          appState.order = createSequentialOrder();
+        }
+        if (!appState.answers || typeof appState.answers !== `object`) appState.answers = {};
+        if (!appState.eliminatedByHint || typeof appState.eliminatedByHint !== `object`) appState.eliminatedByHint = {};
+        if (!appState.reviewAnswers || typeof appState.reviewAnswers !== `object`) appState.reviewAnswers = {};
+        if (!Array.isArray(appState.reviewQueue)) appState.reviewQueue = [];
+        if (appState.view !== `summary`) appState.view = `play`;
+      }
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
